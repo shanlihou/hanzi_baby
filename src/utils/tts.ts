@@ -1,4 +1,4 @@
-const TTS_HOST = 'http://127.0.0.1:60015';
+const TTS_HOST = 'https://tts.dashuitongyao.top/tts';
 
 export async function playTTS(text: string, speed: number = 1.0): Promise<void> {
   const resp = await fetch(`${TTS_HOST}/tts`, {
