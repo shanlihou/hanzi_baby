@@ -31,13 +31,19 @@ export default function Quiz() {
   }
 
   function handleSelect(char: string) {
-    if (feedback) return;
+    if (feedback === 'correct') return;
     if (char === question.target) {
       setFeedback('correct');
       playTTS('正确').catch(console.error);
+      setTimeout(() => {
+        handleNext();
+      }, 1000);
     } else {
       setFeedback('wrong');
-      playTTS('错误').catch(console.error);
+      playTTS(`答错了，你刚才按的是${char}啊`).catch(console.error);
+      setTimeout(() => {
+        setFeedback(null);
+      }, 5000);
     }
   }
 
@@ -56,17 +62,13 @@ export default function Quiz() {
             key={char}
             className={`option ${feedback ? (char === question.target ? 'correct' : 'wrong') : ''}`}
             onClick={() => handleSelect(char)}
-            disabled={!!feedback}
+            disabled={feedback === 'correct'}
           >
             {char}
           </button>
         ))}
       </div>
-      {feedback && (
-        <button className="next-button" onClick={handleNext}>
-          下一题
-        </button>
-      )}
+      
       <button className="replay-button" onClick={playQuestion} disabled={playing}>
         {playing ? '播放中...' : '🔊 重新播放'}
       </button>
