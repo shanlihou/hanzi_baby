@@ -32,25 +32,30 @@ export default function Quiz() {
   }
 
   function handleSelect(char: string) {
-    if (feedback === 'correct') return;
+    if (feedback === 'correct' || playing) return;
     if (char === question.target) {
       setFeedback('correct');
-      playTTS('正确').catch(console.error);
-      setTimeout(() => {
-        handleNext();
-      }, 1000);
+      setPlaying(true);
+      playTTS('恭喜你，答对了').then(() => {
+        setPlaying(false);
+        setTimeout(() => {
+          handleNext();
+        }, 5000);
+      });
     } else {
       setWrongChar(char);
-      playTTS(`答错了，你刚才按的是${char}啊`).catch(console.error);
-      setTimeout(() => {
+      setPlaying(true);
+      playTTS(`答错了，你刚才按的是${char}啊`).then(() => {
+        setPlaying(false);
         setWrongChar(null);
-      }, 5000);
+      });
     }
   }
 
   function handleNext() {
     setFeedback(null);
     setWrongChar(null);
+    setPlaying(false);
     setQuestion(generateQuestion());
     setTimeout(playQuestion, 300);
   }
@@ -64,7 +69,7 @@ export default function Quiz() {
             key={char}
             className={`option ${feedback ? (char === wrongChar ? 'wrong' : '') : ''}`}
             onClick={() => handleSelect(char)}
-            disabled={feedback === 'correct'}
+            disabled={feedback === 'correct' || playing}
           >
             {char}
           </button>
