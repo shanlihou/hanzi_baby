@@ -15,6 +15,7 @@ export default function Quiz() {
   const [question, setQuestion] = useState(() => generateQuestion());
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [wrongChar, setWrongChar] = useState<string | null>(null);
 
   useEffect(() => {
     playQuestion();
@@ -39,16 +40,17 @@ export default function Quiz() {
         handleNext();
       }, 1000);
     } else {
-      setFeedback('wrong');
+      setWrongChar(char);
       playTTS(`答错了，你刚才按的是${char}啊`).catch(console.error);
       setTimeout(() => {
-        setFeedback(null);
+        setWrongChar(null);
       }, 5000);
     }
   }
 
   function handleNext() {
     setFeedback(null);
+    setWrongChar(null);
     setQuestion(generateQuestion());
     setTimeout(playQuestion, 300);
   }
@@ -60,7 +62,7 @@ export default function Quiz() {
         {question.options.map((char) => (
           <button
             key={char}
-            className={`option ${feedback ? (char === question.target ? 'correct' : 'wrong') : ''}`}
+            className={`option ${feedback ? (char === wrongChar ? 'wrong' : '') : ''}`}
             onClick={() => handleSelect(char)}
             disabled={feedback === 'correct'}
           >
