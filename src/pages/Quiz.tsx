@@ -16,19 +16,36 @@ export default function Quiz() {
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
   const [playing, setPlaying] = useState(false);
   const [wrongChar, setWrongChar] = useState<string | null>(null);
+  const [showFireworks, setShowFireworks] = useState(false);
 
   useEffect(() => {
-    playQuestion();
+    playQuestion(question.target);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function playQuestion() {
+  useEffect(() => {
+    if (showFireworks) {
+      const timer = setTimeout(() => setShowFireworks(false), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [showFireworks]);
+
+  async function playQuestion(target: string) {
     setPlaying(true);
     try {
-      await playTTS(`哪个是${question.target}呢`);
+      await playTTS(`哪个是${target}呢`);
     } catch (e) {
       console.error('TTS error:', e);
     }
     setPlaying(false);
+  }
+
+  function handleNext() {
+    const nextQuestion = generateQuestion();
+    setFeedback(null);
+    setWrongChar(null);
+    setQuestion(nextQuestion);
+    setTimeout(() => playQuestion(nextQuestion.target), 300);
   }
 
   function handleSelect(char: string) {
@@ -36,6 +53,7 @@ export default function Quiz() {
     if (char === question.target) {
       setFeedback('correct');
       setPlaying(true);
+      setShowFireworks(true);
       playTTS('恭喜你，答对了').then(() => {
         setPlaying(false);
         setTimeout(() => {
@@ -50,14 +68,6 @@ export default function Quiz() {
         setWrongChar(null);
       });
     }
-  }
-
-  function handleNext() {
-    setFeedback(null);
-    setWrongChar(null);
-    setPlaying(false);
-    setQuestion(generateQuestion());
-    setTimeout(playQuestion, 300);
   }
 
   return (
@@ -75,10 +85,26 @@ export default function Quiz() {
           </button>
         ))}
       </div>
-      
-      <button className="replay-button" onClick={playQuestion} disabled={playing}>
+
+      <button className="replay-button" onClick={() => playQuestion(question.target)} disabled={playing}>
         {playing ? '播放中...' : '🔊 重新播放'}
       </button>
+
+      {showFireworks && (
+        <div className="fireworks">
+          {[...Array(20)].map((_, i) => (
+            <div
+              key={i}
+              className="firework"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                backgroundColor: ['#ff0', '#f0f', '#0ff', '#f00', '#0f0', '#00f'][Math.floor(Math.random() * 6)],
+              }}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
